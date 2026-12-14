@@ -1,0 +1,23 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Roamly</title>
+</head>
+<body>
+    <h3>listing details</h3>
+    <ul>
+        <li><%=list.title %></li>
+        <li><%=list.description %></li>
+        <li>&#8377; <%= list.price.toLocaleString("en-IN") %></li>
+        <li><%=list.location %></li>
+        <li><%=list.country %></li>
+    </ul>
+    <a href="/listings/<%=list._id %>/edit">Edit this Listing</a>;
+    <br><br>
+    <form method="post" action="/listing/<%=list._id %>?_method=delete">
+        <button>Delete this listing</button>
+    </form>
+</body>
+</html>

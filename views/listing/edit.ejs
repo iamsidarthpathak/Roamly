@@ -1,0 +1,25 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Roamly</title>
+</head>
+<body>
+    <form method="post" action="/listings/<%=list._id%>?_method=put">
+        <input type="text" name="listing[title]" value="<%=list.title%>">
+        <br><br>
+        <textarea name="listing[description]"><%=list.description%></textarea>
+        <br><br>
+        <input name="listing[image][url]" value="<%=list.image.url%>" type="text" />
+        <br><br>
+        <input type="number" name="listing[price]" value="<%=list.price%>">
+        <br><br>
+        <input name="listing[location]" value="<%=list.location%>" type="text" />
+        <br /><br />
+        <input name="listing[country]" value="<%=list.country%>" type="text" />
+        <br /><br />
+        <button>Edit</button>
+    </form>
+</body>
+</html>
