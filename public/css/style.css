@@ -10,3 +10,31 @@ body{
     color: #fe424d;
     font-size: 2rem;
 }
+ /* footer */
+
+ .f-info-links a{
+    text-decoration: none;
+    color:#222222 ;
+
+ }
+ .f-info-links a:hover{
+    text-decoration: underline;
+    
+ }
+  .f-info-links,.f-info-socials {
+    width: 100%;
+  }
+  .f-info-socials i {
+     font-size: 1.5 rem;
+     margin-right: 1rem;
+  }
+  .f-info{
+    display: flex;
+    height: 8rem;
+    background-color: #ebebeb;
+    flex-wrap: wrap;
+    justify-content: center;
+    align-content: space-evenly;
+    align-items: center;
+    text-align: center;
+  }
