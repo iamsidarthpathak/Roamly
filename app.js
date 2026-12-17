@@ -3,14 +3,16 @@ const app = express();
 const mongoose = require("mongoose");
 const listing= require("./models/listing.js");
 const methosOverride = require("method-override");
+const ejsMate = require("ejs-mate");
 //ejs setup
 const path = require("path");
 app.set("view engine", "ejs");
 app.set("views", path.join(__dirname, "views"));
 //parsing
 app.use(express.urlencoded({extended:true}));
-app.use(methosOverride("_method"));''
-
+app.use(methosOverride("_method"));
+app.engine("ejs",ejsMate);
+app.use(express.static(path.join(__dirname,"/public")));
 main().then(()=>{
     console.log("connected to DB");
 })
