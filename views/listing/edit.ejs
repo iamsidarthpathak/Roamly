@@ -2,8 +2,9 @@
 
 <body>
     <form method="post" action="/listings/<%=list._id%>?_method=put">
+            <input type="text" name="listing[title]" value="<%=list.title%>">
         <input type="text" name="listing[title]" value="<%=list.title%>">
-        <br><br>
+        
         <textarea name="listing[description]"><%=list.description%></textarea>
         <br><br>
         <input name="listing[image][url]" value="<%=list.image.url%>" type="text" />
