@@ -1,15 +1,20 @@
-body{
+/* body{
     background-color: #f8f9fa;
     color: #222222;
+} */
+.navbar {
+  height: 5rem;
 }
-.navbar{
-    height: 5rem;
-    
+
+.fa-compass {
+  color: #fe424d;
+  font-size: 2rem;
 }
-.fa-compass{
-    color: #fe424d;
-    font-size: 2rem;
+
+.nav-link {
+  color: #222222 !important;
 }
+
  /* footer */
 
  .f-info-links a{
@@ -37,4 +42,35 @@ body{
     align-content: space-evenly;
     align-items: center;
     text-align: center;
+  }
+
+  /* cards */
+  .card{
+    border:none !important;
+    margin-bottom: 2rem;
+  }
+  .card-img{
+    border-radius: 1rem !important;
+    width: 100% !important;
+    object-fit: cover !important;
+  }
+  .card-body{
+    padding : 0 !important;
+  }
+  .card-text fg-2 {
+    font-weight: 400 !important;
+  }
+  .link-show{
+    text-decoration: none;
+  }
+  
+  /* card over */
+
+  .card-img-overlay{
+    opacity: 0;
+  }
+
+  .card-img-overlay:hover{
+    opacity: 0.2;
+    background-color:white ;
   }

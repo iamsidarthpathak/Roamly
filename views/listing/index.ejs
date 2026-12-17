@@ -1,13 +1,28 @@
 <% layout("/layouts/biolerplate") %>
-<body>
-    <h3>All listing</h3>
+
+    <!-- <h3>All listing</h3> -->
     <!-- <form method="get" action="/listings/new">
         <button>Create new listing</button>
     </form> -->
-    <ul>
+ <div class="row row-cols-lg-4 row-cols-md-2 row-cols-sm-1 ">
        <% for(let listing of allListing){%>
-            <li> <a href="listings/<%= listing._id %>"><%= listing.title %></a></li>
+<a href="/listings/<%=listing._id%>" class="link-show">
+    <div class="card col"  >
+  <div class="card-body">
+    <img src="<%= listing.image.url %>" class="card-img" alt="Listing_img" style="height: 20rem;">
+    <div class="card-img-overlay"></div>
+    <p class="card-text fg-2">
+       <b><%= listing.title %></b> 
+        <br>
+       &#8377; <%= listing.price.toLocaleString("en-IN") %>/night
+    </p>
+    
+  </div>
+</div>
+</a>
+ <% }%>
 
-       <% }%>
-    </ul>
-</body>
+
+ </div>
+   
+
