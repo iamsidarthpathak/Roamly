@@ -78,3 +78,16 @@
     background-color:  #fe424d !important;
     border: none !important;
   }
+  .edit-btn{
+     background-color:  #fe424d !important;
+    border: none !important;
+  }
+
+  /* show-img */
+  .show-img {
+  height: 35vh;
+  width: 100%;
+  object-fit: cover;
+  object-position: center;
+  border-radius: 1rem;
+}
