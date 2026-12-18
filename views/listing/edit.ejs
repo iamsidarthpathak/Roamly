@@ -3,7 +3,7 @@
 <div class="row mt-3">
   <div class="col-8 offset-2">
     <h3>Edit your Listing</h3>
-    <form method="POST" action="/listings/<%= list._id %>?_method=PUT">
+    <form method="POST" action="/listings/<%= list._id %>?_method=PUT" novalidate class="needs-validation">
       <div class="mb-3">
         <label for="title" class="form-label">Title</label>
         <input
@@ -12,7 +12,9 @@
           name="listing[title]"
           value="<%= list.title %>"
           class="form-control"
+          required
         />
+        <div class="valid-feedback">Title looks good</div>
       </div>
 
       <div class="mb-3">
@@ -21,7 +23,9 @@
           id="description"
           name="listing[description]"
           class="form-control"
+          required
         ><%= list.description %></textarea>
+        <div class="invalid-feedback">please write a description</div>
       </div>
 
       <div class="mb-3">
@@ -32,7 +36,9 @@
           name="listing[image][url]"
           value="<%= list.image.url %>"
           class="form-control"
+          required
         />
+        <div class="invalid-feedback">please enter a valid image link</div>
       </div>
 
       <div class="row">
@@ -44,7 +50,9 @@
             name="listing[price]"
             value="<%= list.price %>"
             class="form-control"
+            required
           />
+          <div class="invalid-feedback">please enter a valid price</div>
         </div>
 
         <div class="mb-3 col-md-8">
@@ -55,7 +63,9 @@
             name="listing[country]"
             value="<%= list.country %>"
             class="form-control"
+            required
           />
+          <div class="invalid-feedback">please enter a valid country</div>
         </div>
       </div>
 
@@ -67,10 +77,13 @@
           name="listing[location]"
           value="<%= list.location %>"
           class="form-control"
+          required
         />
+        <div class="invalid-feedback">please enter a valid location</div>
       </div>
 
-      <button class="btn btn-dark btn-edit mt-2 mb-4">Edit</button>
+      <button class="btn btn-dark edit-btn mt-2 mb-4">Edit</button>
     </form>
   </div>
 </div>
+ 
