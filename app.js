@@ -6,7 +6,7 @@ const methosOverride = require("method-override");
 const ejsMate = require("ejs-mate");
 const wrapAsync = require("./utils/wrapAsync.js");
 const expressError= require("./utils/expressError.js");
-const { listingSchema } = require("./schema.js");
+const { listingSchema,reviewSchema } = require("./schema.js");
 const review= require("./models/review.js");
 
 
@@ -54,6 +54,14 @@ app.get("/",(req,res)=>{
 // validation middleware
 const validateListing =(req,res,next)=>{
     let{error}=listingSchema.validate(req.body);
+    if(error){
+        throw new expressError(400,error);
+    }
+    next()
+}
+//review validator
+const validateReview =(req,res,next)=>{
+    let{error}=reviewSchema.validate(req.body);
     if(error){
         throw new expressError(400,error);
     }
@@ -117,7 +125,7 @@ app.delete("/listings/:id",wrapAsync(async(req,res)=>{
 
 //Review route
 //post route
-app.post("/listings/:id/reviews",async(req,res)=>{
+app.post("/listings/:id/reviews",validateReview,wrapAsync(async(req,res)=>{
     let {id} = req.params
     let Listing =await listing.findById(id)
     let newReview = new review(req.body.review);
@@ -126,7 +134,7 @@ app.post("/listings/:id/reviews",async(req,res)=>{
    await Listing.save()
     res.redirect(`/listings/${Listing._id}`);
 
-});
+}));
 
 
 
