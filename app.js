@@ -7,6 +7,7 @@ const ejsMate = require("ejs-mate");
 const wrapAsync = require("./utils/wrapAsync.js");
 const expressError= require("./utils/expressError.js");
 const { listingSchema } = require("./schema.js");
+const review= require("./models/review.js");
 
 
 //ejs setup
@@ -112,6 +113,24 @@ app.delete("/listings/:id",wrapAsync(async(req,res)=>{
     res.redirect("/listings")
 
 }))
+
+
+//Review route
+//post route
+app.post("/listings/:id/reviews",async(req,res)=>{
+    let {id} = req.params
+    let Listing =await listing.findById(id)
+    let newReview = new review(req.body.review);
+    Listing.reviews.push(newReview);
+   await newReview.save()
+   await Listing.save()
+    res.redirect(`/listings/${Listing._id}`);
+
+});
+
+
+
+
 //middleware to handle err
 app.use((req, res, next) => {
   next(new expressError(404, "Page Not Found!"));
