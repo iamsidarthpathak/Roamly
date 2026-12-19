@@ -4,12 +4,16 @@ const mongoose = require("mongoose");
 const listing= require("./models/listing.js");
 const methosOverride = require("method-override");
 const ejsMate = require("ejs-mate");
+const wrapAsync = require("./utils/wrapAsync.js");
+const expressError= require("./utils/expressError.js");
+
 //ejs setup
 const path = require("path");
 app.set("view engine", "ejs");
 app.set("views", path.join(__dirname, "views"));
 //parsing
 app.use(express.urlencoded({extended:true}));
+app.use(express.json());
 app.use(methosOverride("_method"));
 app.engine("ejs",ejsMate);
 app.use(express.static(path.join(__dirname,"/public")));
@@ -23,10 +27,7 @@ async function main(){
     await mongoose.connect('mongodb://127.0.0.1:27017/roamly');
 }
 
-const port = 8080;
-app.listen(port,()=>{
-    console.log(`server is listening at port ${port}`);
-})
+
 app.get("/",(req,res)=>{
     res.send("root is working");
 })
@@ -48,10 +49,10 @@ app.get("/",(req,res)=>{
 // })
 
 //request to see all the listing
-app.get("/listings",async(req,res)=>{
+app.get("/listings",wrapAsync(async(req,res)=>{
     const allListing = await listing.find({});
      res.render("listing/index.ejs",{allListing});
-})
+}))
 
 // new route 
 app.get("/listings/new",(req,res)=>{
@@ -59,38 +60,59 @@ app.get("/listings/new",(req,res)=>{
 })
 
 //show route means containg details about individual list
-app.get("/listings/:id",async(req,res)=>{
+app.get("/listings/:id",wrapAsync(async(req,res)=>{
     let {id}= req.params;
     const list =await listing.findById(id)
     res.render("listing/show.ejs",{list});
 
 
-})
+}))
 
 //create route 
-app.post("/listings",async(req,res)=>{
-    let newlisting= new listing(req.body.listing);
-      await newlisting.save();
+app.post("/listings", wrapAsync(async (req, res, next) => {
+    if (!req.body || !req.body.listing) {
+        return next(new expressError(400, "send valid listing with request"));
+    }
+    const newListing = new listing(req.body.listing);
+    await newListing.save();
     res.redirect("/listings");
-})
+}));
 
 //edit route 
-app.get("/listings/:id/edit",async(req,res)=>{
+app.get("/listings/:id/edit",wrapAsync(async(req,res)=>{
     let {id}=req.params;
     const list = await listing.findById(id)
     res.render("listing/edit.ejs",{list});
-})
+}))
 //update route
-app.put("/listings/:id/",async(req,res)=>{
+app.put("/listings/:id/",wrapAsync(async(req,res)=>{
+     if (!req.body || !req.body.listing) {
+        return next(new expressError(400, "send valid listing with request"));
+    }
     let {id}= req.params;
     await listing.findByIdAndUpdate(id, { ...req.body.listing });
     res.redirect(`/listings/${id}`)
-})
+}))
 
 //delete route
-app.delete("/listings/:id",async(req,res)=>{
+app.delete("/listings/:id",wrapAsync(async(req,res)=>{
     let{id} = req.params;
     const deltedListing =await listing.findByIdAndDelete(id);
     res.redirect("/listings")
 
+}))
+//middleware to handle err
+app.use((req, res, next) => {
+  next(new expressError(404, "Page Not Found!"));
+});
+
+app.use((err, req, res, next) => {
+  let { statusCode =500, message="something went wrong" } = err;
+  res.status(statusCode).send(message);
+});
+
+
+const port = 8080;
+app.listen(port,()=>{
+    console.log(`server is listening at port ${port}`);
 })
