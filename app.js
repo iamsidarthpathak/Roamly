@@ -6,6 +6,8 @@ const methosOverride = require("method-override");
 const ejsMate = require("ejs-mate");
 const wrapAsync = require("./utils/wrapAsync.js");
 const expressError= require("./utils/expressError.js");
+const { listingSchema } = require("./schema.js");
+
 
 //ejs setup
 const path = require("path");
@@ -48,6 +50,15 @@ app.get("/",(req,res)=>{
 //     })
 // })
 
+// validation middleware
+const validateListing =(req,res,next)=>{
+    let{error}=listingSchema.validate(req.body);
+    if(error){
+        throw new expressError(400,error);
+    }
+    next()
+}
+
 //request to see all the listing
 app.get("/listings",wrapAsync(async(req,res)=>{
     const allListing = await listing.find({});
@@ -69,7 +80,7 @@ app.get("/listings/:id",wrapAsync(async(req,res)=>{
 }))
 
 //create route 
-app.post("/listings", wrapAsync(async (req, res, next) => {
+app.post("/listings",validateListing, wrapAsync(async (req, res, next) => {
     if (!req.body || !req.body.listing) {
         return next(new expressError(400, "send valid listing with request"));
     }
@@ -85,7 +96,7 @@ app.get("/listings/:id/edit",wrapAsync(async(req,res)=>{
     res.render("listing/edit.ejs",{list});
 }))
 //update route
-app.put("/listings/:id/",wrapAsync(async(req,res)=>{
+app.put("/listings/:id/",validateListing,wrapAsync(async(req,res)=>{
      if (!req.body || !req.body.listing) {
         return next(new expressError(400, "send valid listing with request"));
     }
