@@ -82,7 +82,7 @@ app.get("/listings/new",(req,res)=>{
 //show route means containg details about individual list
 app.get("/listings/:id",wrapAsync(async(req,res)=>{
     let {id}= req.params;
-    const list =await listing.findById(id)
+    const list =await listing.findById(id).populate("reviews");
     res.render("listing/show.ejs",{list});
 
 
@@ -135,7 +135,15 @@ app.post("/listings/:id/reviews",validateReview,wrapAsync(async(req,res)=>{
     res.redirect(`/listings/${Listing._id}`);
 
 }));
+//delete Review route
 
+app.delete("/listings/:id/reviews/:reviewId",wrapAsync(async (req,res)=>{
+    let {id,reviewId}= req.params;
+    await listing.findByIdAndUpdate(id,{$pull :{reviews:reviewId}});
+    await review.findByIdAndDelete(reviewId);
+    res.redirect(`/listings/${id}`);
+
+}))
 
 
 

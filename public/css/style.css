@@ -98,3 +98,18 @@ footer {
   object-position: center;
   border-radius: 1rem;
 }
+/* .review-card {
+    border: 1px solid black !important;
+} */
+.review-card {
+    border: 1px solid #dee2e6 !important;
+    border-radius: 0.5rem !important;
+    height: auto !important;
+    min-height: 0 !important;
+}
+
+.review-card .card-body {
+    padding: 0.75rem 1rem !important;
+    height: auto !important;
+}
+
