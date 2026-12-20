@@ -9,6 +9,7 @@ const expressError= require("./utils/expressError.js");
 const { listingSchema,reviewSchema } = require("./schema.js");
 const review= require("./models/review.js");
 
+const listings = require("./routes/listing.js");
 
 //ejs setup
 const path = require("path");
@@ -20,6 +21,8 @@ app.use(express.json());
 app.use(methosOverride("_method"));
 app.engine("ejs",ejsMate);
 app.use(express.static(path.join(__dirname,"/public")));
+
+
 main().then(()=>{
     console.log("connected to DB");
 })
@@ -51,14 +54,7 @@ app.get("/",(req,res)=>{
 //     })
 // })
 
-// validation middleware
-const validateListing =(req,res,next)=>{
-    let{error}=listingSchema.validate(req.body);
-    if(error){
-        throw new expressError(400,error);
-    }
-    next()
-}
+
 //review validator
 const validateReview =(req,res,next)=>{
     let{error}=reviewSchema.validate(req.body);
@@ -68,59 +64,11 @@ const validateReview =(req,res,next)=>{
     next()
 }
 
-//request to see all the listing
-app.get("/listings",wrapAsync(async(req,res)=>{
-    const allListing = await listing.find({});
-     res.render("listing/index.ejs",{allListing});
-}))
 
-// new route 
-app.get("/listings/new",(req,res)=>{
-    res.render("listing/new.ejs");
-})
-
-//show route means containg details about individual list
-app.get("/listings/:id",wrapAsync(async(req,res)=>{
-    let {id}= req.params;
-    const list =await listing.findById(id).populate("reviews");
-    res.render("listing/show.ejs",{list});
+app.use("/listings",listings);
 
 
-}))
 
-//create route 
-app.post("/listings",validateListing, wrapAsync(async (req, res, next) => {
-    if (!req.body || !req.body.listing) {
-        return next(new expressError(400, "send valid listing with request"));
-    }
-    const newListing = new listing(req.body.listing);
-    await newListing.save();
-    res.redirect("/listings");
-}));
-
-//edit route 
-app.get("/listings/:id/edit",wrapAsync(async(req,res)=>{
-    let {id}=req.params;
-    const list = await listing.findById(id)
-    res.render("listing/edit.ejs",{list});
-}))
-//update route
-app.put("/listings/:id/",validateListing,wrapAsync(async(req,res)=>{
-     if (!req.body || !req.body.listing) {
-        return next(new expressError(400, "send valid listing with request"));
-    }
-    let {id}= req.params;
-    await listing.findByIdAndUpdate(id, { ...req.body.listing });
-    res.redirect(`/listings/${id}`)
-}))
-
-//delete route
-app.delete("/listings/:id",wrapAsync(async(req,res)=>{
-    let{id} = req.params;
-    const deltedListing =await listing.findByIdAndDelete(id);
-    res.redirect("/listings")
-
-}))
 
 
 //Review route
