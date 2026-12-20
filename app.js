@@ -8,6 +8,27 @@ const wrapAsync = require("./utils/wrapAsync.js");
 const expressError= require("./utils/expressError.js");
 const { listingSchema,reviewSchema } = require("./schema.js");
 const review= require("./models/review.js");
+const session = require("express-session");
+const flash = require("connect-flash")
+
+
+const sessionOption = {
+    secret :"mysupersecretcode",
+    resave : false,
+    saveUninitialized: true,
+    cookie:{
+        expires :Date.now() +7*24*60*60*1000,
+        maxAge :7*24*60*60*1000,
+        httpOnly:true,
+    }
+
+};
+app.use(session(sessionOption));
+app.use(flash());
+app.use((req,res,next)=>{
+    res.locals.success=req.flash("success");
+    next();
+})
 
 const listings = require("./routes/listing.js");
 const reviews = require("./routes/review.js");
@@ -38,26 +59,6 @@ async function main(){
 app.get("/",(req,res)=>{
     res.send("root is working");
 })
-
-// listing testing route
-
-// app.get("/testlisting",(req,res)=>{
-//     let listing1 = new listing({
-//         title : "my new willa",
-//         description : "wonderful vila near mountains",
-//         price : 1500,
-//         location : "rishikesh,uttarakhand",
-//         country : "india"
-//     });
-//     listing1.save().then(()=>{
-//         console.log("data get saved");
-//         res.send("data feeding work smoothly");
-//     })
-// })
-
-
-
-
 
 app.use("/listings",listings);
 app.use("/listings/:id/reviews",reviews);
