@@ -10,6 +10,7 @@ const { listingSchema,reviewSchema } = require("./schema.js");
 const review= require("./models/review.js");
 
 const listings = require("./routes/listing.js");
+const reviews = require("./routes/review.js");
 
 //ejs setup
 const path = require("path");
@@ -55,43 +56,16 @@ app.get("/",(req,res)=>{
 // })
 
 
-//review validator
-const validateReview =(req,res,next)=>{
-    let{error}=reviewSchema.validate(req.body);
-    if(error){
-        throw new expressError(400,error);
-    }
-    next()
-}
+
 
 
 app.use("/listings",listings);
+app.use("/listings/:id/reviews",reviews);
 
 
 
 
 
-//Review route
-//post route
-app.post("/listings/:id/reviews",validateReview,wrapAsync(async(req,res)=>{
-    let {id} = req.params
-    let Listing =await listing.findById(id)
-    let newReview = new review(req.body.review);
-    Listing.reviews.push(newReview);
-   await newReview.save()
-   await Listing.save()
-    res.redirect(`/listings/${Listing._id}`);
-
-}));
-//delete Review route
-
-app.delete("/listings/:id/reviews/:reviewId",wrapAsync(async (req,res)=>{
-    let {id,reviewId}= req.params;
-    await listing.findByIdAndUpdate(id,{$pull :{reviews:reviewId}});
-    await review.findByIdAndDelete(reviewId);
-    res.redirect(`/listings/${id}`);
-
-}))
 
 
 
