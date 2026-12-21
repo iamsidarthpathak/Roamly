@@ -28,7 +28,8 @@ router.get("/new",isLoggedIn,(req,res)=>{
 //show route means containg details about individual list
 router.get("/:id",wrapAsync(async(req,res)=>{
     let {id}= req.params;
-    const list =await listing.findById(id).populate("reviews");
+    const list =await listing.findById(id).populate("reviews").populate("owner")
+    console.log(list.owner)
     if(!list){
         req.flash("error","Listing you requested for does'nt exist");
         return res.redirect("/listings")
@@ -44,6 +45,7 @@ router.post("/",validateListing,isLoggedIn, wrapAsync(async (req, res, next) => 
         return next(new expressError(400, "send valid listing with request"));
     }
     const newListing = new listing(req.body.listing);
+    newListing.owner = req.user._id;
     await newListing.save();
     req.flash("success","new listing created");
     res.redirect("/listings");

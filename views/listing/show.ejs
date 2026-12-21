@@ -4,7 +4,7 @@
   <div class="col-md-6 offset-md-3">
     <b><%= list.title %></b>
 
-    <div class="card show-card ">
+    <div class="card show-card">
       <img
         src="<%= list.image.url %>"
         class="card-img-top show-img"
@@ -12,15 +12,16 @@
       />
       <div class="card-body">
         <p class="card-text">
-          <%= list.description %><br />
-          &#8377; <%= list.price.toLocaleString("en-IN") %><br />
-          <%= list.location %><br />
-          <%= list.country %>
+          <i><%= list.owner ? list.owner.username : "Unknown" %></i>
         </p>
+        <p class="card-text"><%= list.description %></p>
+        <p class="card-text">&#8377; <%= list.price.toLocaleString("en-IN") %></p>
+        <p class="card-text"><%= list.location %></p>
+        <p class="card-text"><%= list.country %></p>
       </div>
     </div>
-   
-     <div class="btns d-flex gap-3 mt-3 mb-4">
+
+    <div class="btns d-flex gap-3 mt-3 mb-4">
       <a href="/listings/<%= list._id %>/edit" class="btn btn-dark edit-btn">
         Edit
       </a>
@@ -30,10 +31,16 @@
       </form>
     </div>
   </div>
-    <div class="col-md-6 offset-md-3 mb-3">
+
+  <div class="col-md-6 offset-md-3 mb-3">
     <hr />
     <h3>Leave a Review</h3>
-    <form action="/listings/<%= list._id %>/reviews" method="POST" novalidate class="needs-validation">
+    <form
+      action="/listings/<%= list._id %>/reviews"
+      method="POST"
+      novalidate
+      class="needs-validation"
+    >
       <div class="mb-3 mt-3">
         <label for="rating" class="form-label">Rating</label>
         <input
@@ -56,13 +63,13 @@
           class="form-control"
           required
         ></textarea>
-        <div class="invalid-feedback">please add some comments for review</div>
+        <div class="invalid-feedback">Please add some comments for review</div>
       </div>
       <button class="btn btn-outline-dark">Submit</button>
     </form>
   </div>
-</div>
-    <div class="col-md-8 offset-md-2 mb-3">
+
+  <div class="col-md-8 offset-md-2 mb-3">
     <hr />
     <h4>All Reviews</h4>
 
@@ -79,8 +86,8 @@
                 <p class="card-text mb-0">
                   <%= review.rating %> <%= review.rating === 1 ? "star" : "stars" %>
                 </p>
-                
-                 <form
+
+                <form
                   method="POST"
                   action="/listings/<%= list._id %>/reviews/<%= review._id %>?_method=DELETE"
                   class="mt-2 mb-0"
@@ -94,8 +101,4 @@
       </div>
     <% } %>
   </div>
-
-
 </div>
-    
-

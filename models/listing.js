@@ -40,7 +40,11 @@ const listingSchema = new schema({
             type :schema.Types.ObjectId,
             ref : "Review"
         }
-    ]
+    ],
+    owner : {
+        type :schema.Types.ObjectId,
+            ref : "User"
+    }
 });
 
 // Delete all linked reviews when a listing is deleted
