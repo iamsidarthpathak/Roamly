@@ -15,8 +15,14 @@ router.post("/signup", async (req, res) => {
     const newUser = new User({ email, username });
     const registeredUser = await User.register(newUser, password);
   console.log(registeredUser)
-    req.flash("success", "Welcome to Roamly!");
+  req.login(registeredUser,(err)=>{
+    if(err){
+      next(err);
+    }
+     req.flash("success", "Welcome to Roamly!");
     res.redirect("/listings");
+  })
+   
   } catch (err) {
     req.flash("error", err.message);
     res.redirect("/signup");
