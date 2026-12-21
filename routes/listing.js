@@ -29,6 +29,10 @@ router.get("/new",(req,res)=>{
 router.get("/:id",wrapAsync(async(req,res)=>{
     let {id}= req.params;
     const list =await listing.findById(id).populate("reviews");
+    if(!list){
+        req.flash("error","Listing you requested for does'nt exist");
+        return res.redirect("/listings")
+    }
     res.render("listing/show.ejs",{list});
 
 
@@ -49,6 +53,10 @@ router.post("/",validateListing, wrapAsync(async (req, res, next) => {
 router.get("/:id/edit",wrapAsync(async(req,res)=>{
     let {id}=req.params;
     const list = await listing.findById(id)
+    if(!list){
+        req.flash("error","Listing you requested for does'nt exist");
+        return res.redirect("/listings")
+    }
     res.render("listing/edit.ejs",{list});
 }))
 //update route
