@@ -4,7 +4,7 @@ const wrapAsync = require("../utils/wrapAsync.js");
 const { listingSchema,reviewSchema } = require("../schema.js");
 const expressError= require("../utils/expressError.js");
 const listing= require("../models/listing.js");
-
+const {isLoggedIn} = require("../middleware.js")
 
 // validation middleware
 const validateListing =(req,res,next)=>{
@@ -21,7 +21,7 @@ router.get("/",wrapAsync(async(req,res)=>{
 }))
 
 // new route 
-router.get("/new",(req,res)=>{
+router.get("/new",isLoggedIn,(req,res)=>{
     res.render("listing/new.ejs");
 })
 
@@ -39,7 +39,7 @@ router.get("/:id",wrapAsync(async(req,res)=>{
 }))
 
 //create route 
-router.post("/",validateListing, wrapAsync(async (req, res, next) => {
+router.post("/",validateListing,isLoggedIn, wrapAsync(async (req, res, next) => {
     if (!req.body || !req.body.listing) {
         return next(new expressError(400, "send valid listing with request"));
     }
@@ -50,7 +50,7 @@ router.post("/",validateListing, wrapAsync(async (req, res, next) => {
 }));
 
 //edit route 
-router.get("/:id/edit",wrapAsync(async(req,res)=>{
+router.get("/:id/edit",isLoggedIn,wrapAsync(async(req,res)=>{
     let {id}=req.params;
     const list = await listing.findById(id)
     if(!list){
@@ -60,7 +60,7 @@ router.get("/:id/edit",wrapAsync(async(req,res)=>{
     res.render("listing/edit.ejs",{list});
 }))
 //update route
-router.put("/:id/",validateListing,wrapAsync(async(req,res)=>{
+router.put("/:id/",validateListing,isLoggedIn,wrapAsync(async(req,res)=>{
      if (!req.body || !req.body.listing) {
         return next(new expressError(400, "send valid listing with request"));
     }
@@ -71,7 +71,7 @@ router.put("/:id/",validateListing,wrapAsync(async(req,res)=>{
 }))
 
 //delete route
-router.delete("/:id",wrapAsync(async(req,res)=>{
+router.delete("/:id",isLoggedIn,wrapAsync(async(req,res)=>{
     let{id} = req.params;
     const deltedListing =await listing.findByIdAndDelete(id);
     req.flash("success","listing deleted");
