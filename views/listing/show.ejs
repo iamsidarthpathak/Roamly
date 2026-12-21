@@ -12,7 +12,7 @@
       />
       <div class="card-body">
         <p class="card-text">
-          <i><%= list.owner ? list.owner.username : "Unknown" %></i>
+          <i>owned by <%= list.owner ? list.owner.username : "Unknown" %></i>
         </p>
         <p class="card-text"><%= list.description %></p>
         <p class="card-text">&#8377; <%= list.price.toLocaleString("en-IN") %></p>
@@ -20,8 +20,9 @@
         <p class="card-text"><%= list.country %></p>
       </div>
     </div>
-
-    <div class="btns d-flex gap-3 mt-3 mb-4">
+    
+       <%if(currUser&& list.owner._id.equals(currUser._id)){%>
+        <div class="btns d-flex gap-3 mt-3 mb-4">
       <a href="/listings/<%= list._id %>/edit" class="btn btn-dark edit-btn">
         Edit
       </a>
@@ -30,10 +31,14 @@
         <button class="btn btn-dark">Delete</button>
       </form>
     </div>
+     <%  }%>
+   
+   
   </div>
-
+<%if(currUser){%>
   <div class="col-md-6 offset-md-3 mb-3">
     <hr />
+     
     <h3>Leave a Review</h3>
     <form
       action="/listings/<%= list._id %>/reviews"
@@ -67,7 +72,9 @@
       </div>
       <button class="btn btn-outline-dark">Submit</button>
     </form>
+
   </div>
+    <%}%>
 
   <div class="col-md-8 offset-md-2 mb-3">
     <hr />
@@ -81,7 +88,7 @@
           <div class="col-12 col-md-6">
             <div class="card review-card h-100">
               <div class="card-body">
-                <h5 class="card-title mb-2">Jane Doe</h5>
+                <h5 class="card-title mb-2">@<%=review.author.username%></h5>
                 <p class="card-text mb-2"><%= review.comment %></p>
                 <p class="card-text mb-0">
                   <%= review.rating %> <%= review.rating === 1 ? "star" : "stars" %>

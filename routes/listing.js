@@ -1,19 +1,15 @@
 const express = require("express");
 const router = express.Router();
 const wrapAsync = require("../utils/wrapAsync.js");
-const { listingSchema,reviewSchema } = require("../schema.js");
-const expressError= require("../utils/expressError.js");
-const listing= require("../models/listing.js");
+
+const listing = require("../models/listing.js");
+const expressError = require("../utils/expressError.js");
 const {isLoggedIn} = require("../middleware.js")
+const {isOwner,validateListing} = require("../middleware.js")
+
 
 // validation middleware
-const validateListing =(req,res,next)=>{
-    let{error}=listingSchema.validate(req.body);
-    if(error){
-        throw new expressError(400,error);
-    }
-    next()
-}
+
 //request to see all the listing
 router.get("/",wrapAsync(async(req,res)=>{
     const allListing = await listing.find({});
@@ -28,8 +24,8 @@ router.get("/new",isLoggedIn,(req,res)=>{
 //show route means containg details about individual list
 router.get("/:id",wrapAsync(async(req,res)=>{
     let {id}= req.params;
-    const list =await listing.findById(id).populate("reviews").populate("owner")
-    console.log(list.owner)
+    const list =await listing.findById(id).populate({path :"reviews",populate :{path :"author"},}).populate("owner")
+    
     if(!list){
         req.flash("error","Listing you requested for does'nt exist");
         return res.redirect("/listings")
@@ -40,7 +36,7 @@ router.get("/:id",wrapAsync(async(req,res)=>{
 }))
 
 //create route 
-router.post("/",validateListing,isLoggedIn, wrapAsync(async (req, res, next) => {
+router.post("/",isLoggedIn,validateListing, wrapAsync(async (req, res, next) => {
     if (!req.body || !req.body.listing) {
         return next(new expressError(400, "send valid listing with request"));
     }
@@ -52,28 +48,29 @@ router.post("/",validateListing,isLoggedIn, wrapAsync(async (req, res, next) => 
 }));
 
 //edit route 
-router.get("/:id/edit",isLoggedIn,wrapAsync(async(req,res)=>{
+router.get("/:id/edit",isLoggedIn,isOwner,wrapAsync(async(req,res)=>{
     let {id}=req.params;
     const list = await listing.findById(id)
     if(!list){
-        req.flash("error","Listing you requested for does'nt exist");
+        req.flash("error","Listing you requested for doesn't exist");
         return res.redirect("/listings")
     }
     res.render("listing/edit.ejs",{list});
 }))
 //update route
-router.put("/:id/",validateListing,isLoggedIn,wrapAsync(async(req,res)=>{
+router.put("/:id/",isLoggedIn,isOwner,validateListing,wrapAsync(async(req,res)=>{
      if (!req.body || !req.body.listing) {
         return next(new expressError(400, "send valid listing with request"));
     }
     let {id}= req.params;
-    await listing.findByIdAndUpdate(id, { ...req.body.listing });
+   
+   await listing.findByIdAndUpdate(id,{...req.body.listing})
     req.flash("success","listing updated");
     res.redirect(`/listings/${id}`)
 }))
 
 //delete route
-router.delete("/:id",isLoggedIn,wrapAsync(async(req,res)=>{
+router.delete("/:id",isLoggedIn,isOwner,wrapAsync(async(req,res)=>{
     let{id} = req.params;
     const deltedListing =await listing.findByIdAndDelete(id);
     req.flash("success","listing deleted");
