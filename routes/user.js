@@ -3,52 +3,20 @@ const router = express.Router({});
 const User = require("../models/user.js");
 const passport = require("passport");
 const { saveRedirectUrl } = require("../middleware.js");
+const wrapAsync = require("../utils/wrapAsync.js");
+const routeController = require("../controllers/user.js")
 
-router.get("/signup",(req,res)=>{
-    res.render("./user/signUp.ejs")
-})
+router.get("/signup",routeController.renderSignupForm)
 
 
 
-router.post("/signup", async (req, res) => {
-  try {
-    const { username, email, password } = req.body;
-    const newUser = new User({ email, username });
-    const registeredUser = await User.register(newUser, password);
-  
-  req.login(registeredUser,(err)=>{
-    if(err){
-       return next(err);
-    }
-     req.flash("success", "Welcome to Roamly!");
-    res.redirect("/listings");
-  })
-   
-  } catch (err) {
-    req.flash("error", err.message);
-    res.redirect("/signup");
-  }
-});
+router.post("/signup", wrapAsync( routeController.signup));
 
-router.get("/login",(req,res)=>{
-    res.render("./user/login.ejs")
-})
+router.get("/login",routeController.renderLoginForm)
 
-router.post("/login",saveRedirectUrl, passport.authenticate("local",{failureRedirect:"/login", failureFlash:true}), async (req, res) => {
-    req.flash("success","login successfully! Welcome to Roamly");
-    const redirectUrl = res.locals.redirectUrl || "/listings";
-    res.redirect( redirectUrl);
-});
+router.post("/login",saveRedirectUrl, passport.authenticate("local",{failureRedirect:"/login", failureFlash:true}), routeController.login)
 
-router.get("/logout",(req,res,next)=>{
-  req.logout((err)=>{
-    if(err){
-      return next(err);
-    }
-    req.flash("success","You are logged out !");
-    res.redirect("/listings");
-  })
-})
+router.get("/logout",routeController.logout)
 
 
 module.exports= router;

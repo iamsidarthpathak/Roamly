@@ -1,7 +1,7 @@
 const express = require("express");
 const router = express.Router({mergeParams: true});
 const wrapAsync = require("../utils/wrapAsync.js");
-
+const routeController = require("../controllers/review.js")
 const{validateReview,isLoggedIn,isReviewAuthor}=require("../middleware.js")
 
 
@@ -13,26 +13,8 @@ const listing= require("../models/listing.js");
 
 
 //post route
-router.post("/",isLoggedIn,validateReview,wrapAsync(async(req,res)=>{
-    let {id} = req.params
-    let Listing =await listing.findById(id)
-    let newReview = new review(req.body.review);
-    newReview.author=req.user._id;
-    Listing.reviews.push(newReview);
-   await newReview.save()
-   await Listing.save()
-   req.flash("success","new review Added");
-    res.redirect(`/listings/${Listing._id}`);
-
-}));
+router.post("/",isLoggedIn,validateReview,wrapAsync(routeController.createReview));
 //delete Review route
 
-router.delete("/:reviewId",isLoggedIn,isReviewAuthor,wrapAsync(async (req,res)=>{
-    let {id,reviewId}= req.params;
-    await listing.findByIdAndUpdate(id,{$pull :{reviews:reviewId}});
-    await review.findByIdAndDelete(reviewId);
-    req.flash("success","review deleted");
-    res.redirect(`/listings/${id}`);
-
-}))
+router.delete("/:reviewId",isLoggedIn,isReviewAuthor,wrapAsync(routeController.deleteReview ))
 module.exports = router;
