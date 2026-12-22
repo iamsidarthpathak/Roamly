@@ -12,22 +12,24 @@ const routeController = require("../controllers/listing.js")
 
 
 //request to see all the listing
-router.get("/",wrapAsync(routeController.index))
+router.route("/")
+.get(wrapAsync(routeController.index))
+.post(isLoggedIn,validateListing, wrapAsync(routeController.createListing));
 
-// new route 
+
+router.route("/:id")
+.get(wrapAsync(routeController.showListing))
+.put(isLoggedIn,isOwner,validateListing,wrapAsync(routeController.updateListing))
+.delete(isLoggedIn,isOwner,wrapAsync(routeController.deleteListing))
+
 router.get("/new",isLoggedIn,routeController.renderNewForm);
 
-//show route means containg details about individual list
-router.get("/:id",wrapAsync(routeController.showListing))
 
-//create route 
-router.post("/",isLoggedIn,validateListing, wrapAsync(routeController.createListing));
 
-//edit route 
+
 router.get("/:id/edit",isLoggedIn,isOwner,wrapAsync(routeController.renderEditForm))
-//update route
-router.put("/:id/",isLoggedIn,isOwner,validateListing,wrapAsync(routeController.updateListing))
 
-//delete route
-router.delete("/:id",isLoggedIn,isOwner,wrapAsync(routeController.deleteListing))
+
+
+
 module.exports = router;
