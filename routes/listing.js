@@ -8,13 +8,17 @@ const {isLoggedIn} = require("../middleware.js")
 const {isOwner,validateListing} = require("../middleware.js")
 const routeController = require("../controllers/listing.js")
 
+const multer  = require('multer')
+const upload = multer({ dest: 'uploads/' })
 
 
 
-//request to see all the listing
 router.route("/")
 .get(wrapAsync(routeController.index))
-.post(isLoggedIn,validateListing, wrapAsync(routeController.createListing));
+// .post(isLoggedIn,validateListing, wrapAsync(routeController.createListing));
+.post(upload.single('listing[image][url]'),(req,res)=>{
+    res.send(req.file);
+})
 
 router.get("/new",isLoggedIn,routeController.renderNewForm);
 
