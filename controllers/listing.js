@@ -28,8 +28,11 @@ module.exports.createListing =(async (req, res, next) => {
     if (!req.body || !req.body.listing) {
         return next(new expressError(400, "send valid listing with request"));
     }
+    let url =req.file.path;
+    let fileName=req.file.filename;
     const newListing = new listing(req.body.listing);
     newListing.owner = req.user._id;
+    newListing.image = {url,fileName};
     await newListing.save();
     req.flash("success","new listing created");
     res.redirect("/listings");

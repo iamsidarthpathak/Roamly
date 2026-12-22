@@ -9,16 +9,16 @@ const {isOwner,validateListing} = require("../middleware.js")
 const routeController = require("../controllers/listing.js")
 
 const multer  = require('multer')
-const upload = multer({ dest: 'uploads/' })
+const {storage}= require("../cloudConfig.js");
+const upload = multer({ storage})
 
 
 
 router.route("/")
 .get(wrapAsync(routeController.index))
-// .post(isLoggedIn,validateListing, wrapAsync(routeController.createListing));
-.post(upload.single('listing[image][url]'),(req,res)=>{
-    res.send(req.file);
-})
+ .post(isLoggedIn,upload.single('listing[image][url]'),validateListing,
+     wrapAsync(routeController.createListing));
+
 
 router.get("/new",isLoggedIn,routeController.renderNewForm);
 
