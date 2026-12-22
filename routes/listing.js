@@ -16,15 +16,13 @@ router.route("/")
 .get(wrapAsync(routeController.index))
 .post(isLoggedIn,validateListing, wrapAsync(routeController.createListing));
 
+router.get("/new",isLoggedIn,routeController.renderNewForm);
+
 
 router.route("/:id")
 .get(wrapAsync(routeController.showListing))
 .put(isLoggedIn,isOwner,validateListing,wrapAsync(routeController.updateListing))
 .delete(isLoggedIn,isOwner,wrapAsync(routeController.deleteListing))
-
-router.get("/new",isLoggedIn,routeController.renderNewForm);
-
-
 
 
 router.get("/:id/edit",isLoggedIn,isOwner,wrapAsync(routeController.renderEditForm))
