@@ -25,7 +25,7 @@ router.get("/new",isLoggedIn,routeController.renderNewForm);
 
 router.route("/:id")
 .get(wrapAsync(routeController.showListing))
-.put(isLoggedIn,isOwner,validateListing,wrapAsync(routeController.updateListing))
+.put(isLoggedIn,isOwner,upload.single('listing[image][url]'),validateListing,wrapAsync(routeController.updateListing))
 .delete(isLoggedIn,isOwner,wrapAsync(routeController.deleteListing))
 
 

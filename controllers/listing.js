@@ -46,7 +46,9 @@ module.exports.renderEditForm=async(req,res)=>{
         req.flash("error","Listing you requested for doesn't exist");
         return res.redirect("/listings")
     }
-    res.render("listing/edit.ejs",{list});
+    let originalImage=list.image.url;
+    originalImage=originalImage.replace("/upload","/upload/h_300,w_250");
+    res.render("listing/edit.ejs",{list,originalImage});
 }
 
 module.exports.updateListing=async(req,res)=>{
@@ -55,7 +57,13 @@ module.exports.updateListing=async(req,res)=>{
     }
     let {id}= req.params;
    
-   await listing.findByIdAndUpdate(id,{...req.body.listing})
+   let list = await listing.findByIdAndUpdate(id,{...req.body.listing})
+    if(typeof req.file!=="undefined"){
+        let url =req.file.path;
+    let fileName=req.file.filename;
+    list.image = {url,fileName}
+    await list.save();
+    }
     req.flash("success","listing updated");
     res.redirect(`/listings/${id}`)
 }
