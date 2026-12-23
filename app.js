@@ -25,7 +25,7 @@ const dbUrl = process.env.ATLAS_URL;
 const store = MongoStore.create({
     mongoUrl : dbUrl,
    crypto:{
-    secret:"mysupersecretcode",
+    secret:process.env.SECRET,
    },
    touchAfter :24*60*60,
 });
@@ -34,7 +34,7 @@ store.on("error",(err)=>{
 })
 const sessionOption = {
     store,
-    secret :"mysupersecretcode",
+    secret :process.env.SECRET,
     resave : false,
     saveUninitialized: true,
     cookie:{
