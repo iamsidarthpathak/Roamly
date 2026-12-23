@@ -90,9 +90,7 @@ async function main(){
 }
 
 
-app.get("/",(req,res)=>{
-    res.send("root is working");
-})
+
 
 app.use("/listings",listingsRouter);
 app.use("/listings/:id/reviews",reviewsRouter);
