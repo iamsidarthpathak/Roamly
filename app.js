@@ -19,6 +19,8 @@ const LocalStrategy = require("passport-local");
 const User = require("./models/user.js");
 
 
+const dbUrl = process.env.ATLAS_URL;
+
 const sessionOption = {
     secret :"mysupersecretcode",
     resave : false,
@@ -72,7 +74,7 @@ main().then(()=>{
     console.log(err);
 });
 async function main(){
-    await mongoose.connect('mongodb://127.0.0.1:27017/roamly');
+    await mongoose.connect(dbUrl);
 }
 
 
