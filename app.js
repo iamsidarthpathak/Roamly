@@ -12,6 +12,8 @@ const expressError= require("./utils/expressError.js");
 const { listingSchema,reviewSchema } = require("./schema.js");
 const review= require("./models/review.js");
 const session = require("express-session");
+const MongoStore = require("connect-mongo").default;
+
 const flash = require("connect-flash")
 
 const passport =require("passport");
@@ -20,8 +22,18 @@ const User = require("./models/user.js");
 
 
 const dbUrl = process.env.ATLAS_URL;
-
+const store = MongoStore.create({
+    mongoUrl : dbUrl,
+   crypto:{
+    secret:"mysupersecretcode",
+   },
+   touchAfter :24*60*60,
+});
+store.on("error",(err)=>{
+    console.log("ERROR in MONGO Session Store",err)
+})
 const sessionOption = {
+    store,
     secret :"mysupersecretcode",
     resave : false,
     saveUninitialized: true,
